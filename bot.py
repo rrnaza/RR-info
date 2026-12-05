@@ -189,7 +189,7 @@ RICH = {
     "info": f"<p>{rich_text(WELCOME_TEXT)}</p>",
     "about": f"<p>{rich_text(TEXT_ABOUT)}</p>",
     "projects": f"<p>{rich_text(TEXT_PROJECTS)}</p>"
-                + rrow(rbtn(BTN_PROJECTS_CHANNEL, URL_PROJECTS_CHANNEL, E_HUB), rbtn_cb(BTN_PROJECTS_TALK, CALLBACK_TALK_SOON, E_TALK)),
+                + rrow(rbtn(BTN_PROJECTS_CHANNEL, URL_PROJECTS_CHANNEL, E_HUB), rbtn(BTN_PROJECTS_TALK, URL_PROJECTS_TALK, E_TALK)),
     "contacts": f"<p>{rich_text(TEXT_CONTACTS.split('<blockquote>')[0].rstrip())}</p>"
                 "<blockquote>Стоимость услуги — <b>5% от суммы сделки.</b><br/>"
                 "Если сумма сделки до <b>500 грн</b> — фиксировано <b>25 грн.</b></blockquote>"
@@ -225,7 +225,7 @@ def about_inline_keyboard() -> InlineKeyboardMarkup:
 def projects_inline_keyboard() -> InlineKeyboardMarkup:
     keyboard = [
         [url_button(BTN_PROJECTS_CHANNEL, URL_PROJECTS_CHANNEL, E_HUB)],
-        [InlineKeyboardButton(BTN_PROJECTS_TALK, callback_data=CALLBACK_TALK_SOON, api_kwargs={"icon_custom_emoji_id": E_TALK})],
+        [url_button(BTN_PROJECTS_TALK, URL_PROJECTS_TALK, E_TALK)],
         [back_button()],
     ]
     return InlineKeyboardMarkup(keyboard)
