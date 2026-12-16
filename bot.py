@@ -403,8 +403,23 @@ async def main_async():
         await application.initialize()
         await application.start()
         await application.updater.start_polling(allowed_updates=Update.ALL_TYPES)
-        # Ожидаем бесконечно, пока работает процесс
-        await asyncio.Event().wait()
+        # Сторож: если опрос Telegram остановился после сетевой ошибки — перезапускаем его,
+        # а если Telegram недоступен долго — выходим, и Render сам поднимет сервис заново.
+        fails = 0
+        while True:
+            await asyncio.sleep(60)
+            try:
+                if not application.updater.running:
+                    logger.warning("Опрос остановился — перезапускаю")
+                    await application.updater.start_polling(allowed_updates=Update.ALL_TYPES)
+                await application.bot.get_me()
+                fails = 0
+            except Exception as exc:
+                fails += 1
+                logger.warning("Сторож: ошибка %s (%s подряд)", exc, fails)
+                if fails >= 5:
+                    logger.error("Telegram недоступен 5 минут — перезапуск процесса")
+                    os._exit(1)
 
 if __name__ == "__main__":
     asyncio.run(main_async())
